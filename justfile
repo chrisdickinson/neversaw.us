@@ -29,6 +29,11 @@ _setup:
 		rm likelike*.tar.gz
 		mkdir -p ~/.local/share/likelike
 	fi
+
+# Install node deps for `og`. Kept out of `_setup` so CI doesn't need playwright.
+_setup-node:
+	#!/bin/bash
+	set -eou pipefail
 	if [ ! -d node_modules/playwright ]; then
 		npm ci
 		npx playwright install chromium
@@ -50,7 +55,7 @@ export NODE_PATH := justfile_directory() + "/node_modules"
 
 # Generate OpenGraph preview images for blog OG_POSTS
 [script("node")]
-og *posts:
+og *posts: _setup-node
 	const fs = require('fs');
 	const path = require('path');
 	const YAML = require('js-yaml');
