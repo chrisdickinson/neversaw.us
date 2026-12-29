@@ -1,9 +1,13 @@
 export PATH := env_var("PATH") + ":" + justfile_directory() + "/bin"
 set positional-arguments
+set dotenv-load
 
 @_help:
 	just --list
 
+# Sync ~/blog to the source bucket. Requires S3_SOURCE_BUCKET (env or .env).
+@sync:
+	aws s3 sync --exclude static --exclude '*CLAUDE.md' --exclude '*.git*' ~/blog "s3://${S3_SOURCE_BUCKET:?S3_SOURCE_BUCKET is not set}/blog"
 
 # Setup dependencies. Run automatically by other recipes.
 _setup:
@@ -13,7 +17,7 @@ _setup:
 	arch=$(uname -m | sed -e 's/arm64/aarch64/g')
 	plat=$(uname | tr '[:upper:]' '[:lower:]')
 	if ! &>/dev/null which zola; then
-		url=($(curl -s https://api.github.com/repos/getzola/zola/releases/latest | jq -r '.assets[].browser_download_url' | grep $plat | grep $arch))
+		url=($(gh api repos/getzola/zola/releases/tags/v0.22.1 --jq '.assets[].browser_download_url' | grep $plat | grep $arch))
 		echo -e '\x1b[33mDownloading zola from \x1b[33;4m'${url[0]}'\x1b[0m...'
 		curl -sL ${url[0]} | tar xz -C ./bin
 		chmod +x bin/zola
