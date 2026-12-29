@@ -24,7 +24,7 @@ _setup:
 		bin/zola --version
 	fi
 	if ! &>/dev/null which likelike; then
-		gh release download --repo chrisdickinson/likelike -p '*'"$plat"'*'
+		gh release download --repo chrisdickinson/likelike -p '*'"${plat/darwin/macos}"'*'
 		<likelike*.tar.gz tar zxv -C ./bin
 		rm likelike*.tar.gz
 		mkdir -p ~/.local/share/likelike
